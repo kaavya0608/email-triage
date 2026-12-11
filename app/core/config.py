@@ -32,6 +32,8 @@ class Settings(BaseSettings):
         return f"ollama:{self.ollama_model}"
 
     google_credentials_file: str = "secrets/credentials.json"
+    # Cloud only: the contents of token.json, passed as a secret env var
+    google_token_json: str = ""
     google_token_file: str = "secrets/token.json"
     gmail_query: str = "is:unread newer_than:7d"
     calendar_id: str = "primary"

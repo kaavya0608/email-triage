@@ -227,3 +227,20 @@ def test_content_filter_errors_are_recognised():
     assert isinstance(blocked, LLMContentFiltered)
     other = _wrap(Exception("connection refused"), "structured call")
     assert type(other) is LLMError
+
+
+def test_token_from_env_var_is_used_and_refreshed(google_paths, monkeypatch):
+    settings = google_auth.get_settings()
+    monkeypatch.setattr(settings, "google_token_json", '{"refresh_token": "r"}')
+    refreshed = []
+
+    class Creds:
+        valid, refresh_token = False, "r"
+
+        def refresh(self, request):
+            refreshed.append(True)
+
+    monkeypatch.setattr(google_auth.Credentials, "from_authorized_user_info",
+                        lambda info, scopes: Creds())
+    assert isinstance(google_auth.load_credentials(), Creds)
+    assert refreshed == [True]

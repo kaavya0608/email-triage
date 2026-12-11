@@ -6,6 +6,7 @@ GOOGLE_TOKEN_FILE. Later runs reuse (and auto-refresh) that token.
 Run once per machine:   uv run python -m app.integrations.google_auth
 """
 
+import json
 from pathlib import Path
 
 from google.auth.transport.requests import Request
@@ -38,6 +39,14 @@ def load_credentials(interactive: bool = False) -> Credentials:
     creds_path = Path(settings.google_credentials_file)
 
     creds: Credentials | None = None
+    if settings.google_token_json:
+        # Cloud: the token comes from a secret env var (it already holds the client id,
+        # client secret and refresh token, so credentials.json isn't needed there).
+        creds = Credentials.from_authorized_user_info(json.loads(settings.google_token_json),
+                                                      SCOPES)
+        if not creds.valid and creds.refresh_token:
+            creds.refresh(Request())
+        return creds
     if token_path.exists():
         creds = Credentials.from_authorized_user_file(str(token_path), SCOPES)
 
@@ -67,8 +76,8 @@ def load_credentials(interactive: bool = False) -> Credentials:
         token_path.parent.mkdir(parents=True, exist_ok=True)
         token_path.write_text(creds.to_json(), encoding="utf-8")
     except OSError:
-        # In the cloud the token is mounted read-only from a secret. The refreshed
-        # access token still works in memory; it just isn't saved back to disk.
+        # Read-only token file: the refreshed access token still works in memory;
+        # it just isn't saved back to disk.
         pass
     return creds
 
