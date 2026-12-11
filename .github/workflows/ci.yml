@@ -17,7 +17,7 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
@@ -43,7 +43,7 @@ jobs:
       TEST_DATABASE_URL: postgresql+asyncpg://triage:triage@localhost:5432/triage_test
       DATABASE_URL: postgresql+asyncpg://triage:triage@localhost:5432/triage_test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
@@ -65,7 +65,7 @@ jobs:
         os: [macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
@@ -76,17 +76,11 @@ jobs:
     runs-on: ubuntu-latest
     needs: [test-linux, test-cross-platform]
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
+      - uses: actions/checkout@v5
+      # Plain `docker build`: avoids pulling an extra BuildKit image from Docker Hub
+      # (run #1 failed on a Docker Hub 504 while setting up buildx).
       - name: Build image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: false
-          load: true
-          tags: email-triage-api:ci
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+        run: docker build -t email-triage-api:ci .
       - name: Smoke test the container
         run: |
           docker run -d --name api -p 8000:8000 -e RUN_MIGRATIONS=0 email-triage-api:ci
