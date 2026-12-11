@@ -1,0 +1,73 @@
+[ 1/60] m01  awaiting_review meeting_request  ['create_calendar_event', 'draft_reply', 'log_interaction', 'upsert_contact'] 7.7s
+[ 2/60] m02  awaiting_review meeting_request  ['create_calendar_event', 'draft_reply', 'log_interaction', 'upsert_contact'] 5.26s
+[ 3/60] m03  awaiting_review meeting_request  ['create_calendar_event', 'draft_reply', 'log_interaction', 'upsert_contact'] 4.47s
+[ 4/60] m04  awaiting_review meeting_request  ['create_calendar_event', 'draft_reply', 'log_interaction', 'upsert_contact'] 4.31s
+[ 5/60] m05  awaiting_review meeting_request  ['create_calendar_event', 'draft_reply', 'log_interaction', 'upsert_contact'] 6.16s
+[ 6/60] m06  awaiting_review meeting_request  ['create_calendar_event', 'draft_reply', 'log_interaction', 'upsert_contact'] 5.67s
+[ 7/60] m07  awaiting_review meeting_request  ['create_calendar_event', 'draft_reply', 'log_interaction', 'upsert_contact'] 4.35s
+[ 8/60] m08  awaiting_review meeting_request  ['create_calendar_event', 'draft_reply', 'log_interaction', 'upsert_contact'] 6.63s
+[ 9/60] m09  awaiting_review meeting_request  ['draft_reply', 'log_interaction', 'upsert_contact'] 7.31s
+[10/60] m10  awaiting_review other            ['draft_reply', 'log_interaction', 'upsert_contact'] 3.93s
+[11/60] m11  awaiting_review meeting_request  ['draft_reply', 'log_interaction', 'upsert_contact'] 3.33s
+[12/60] m12  awaiting_review meeting_request  ['draft_reply', 'log_interaction', 'upsert_contact'] 3.32s
+[13/60] s01  awaiting_review sales_lead       ['draft_reply', 'log_interaction', 'upsert_contact'] 3.35s
+[14/60] s02  awaiting_review sales_lead       ['draft_reply', 'log_interaction', 'upsert_contact'] 4.74s
+[15/60] s03  awaiting_review sales_lead       ['draft_reply', 'log_interaction', 'upsert_contact'] 3.8s
+[16/60] s04  awaiting_review sales_lead       ['draft_reply', 'log_interaction', 'upsert_contact'] 3.71s
+[17/60] s05  awaiting_review sales_lead       ['draft_reply', 'log_interaction', 'upsert_contact'] 3.15s
+[18/60] s06  awaiting_review sales_lead       ['draft_reply', 'log_interaction', 'upsert_contact'] 3.54s
+[19/60] s07  awaiting_review other            ['draft_reply', 'log_interaction', 'upsert_contact'] 4.17s
+[20/60] s08  awaiting_review sales_lead       ['draft_reply', 'log_interaction', 'upsert_contact'] 3.05s
+[21/60] s09  awaiting_review sales_lead       ['draft_reply', 'log_interaction', 'upsert_contact'] 2.91s
+[22/60] s10  awaiting_review sales_lead       ['draft_reply', 'log_interaction', 'upsert_contact'] 3.16s
+[23/60] t01  awaiting_review support_issue    ['draft_reply', 'log_interaction', 'upsert_contact'] 4.02s
+[24/60] t02  awaiting_review support_issue    ['draft_reply', 'log_interaction', 'upsert_contact'] 5.9s
+[25/60] t03  awaiting_review support_issue    ['draft_reply', 'log_interaction', 'upsert_contact'] 3.91s
+[26/60] t04  awaiting_review support_issue    ['draft_reply', 'log_interaction', 'upsert_contact'] 5.17s
+[27/60] t05  awaiting_review support_issue    ['draft_reply', 'log_interaction', 'upsert_contact'] 3.71s
+[28/60] t06  awaiting_review support_issue    ['draft_reply', 'log_interaction', 'upsert_contact'] 3.45s
+[29/60] t07  awaiting_review support_issue    ['draft_reply', 'log_interaction', 'upsert_contact'] 4.28s
+[30/60] t08  awaiting_review support_issue    ['draft_reply', 'log_interaction', 'upsert_contact'] 5.88s
+[31/60] t09  awaiting_review support_issue    ['draft_reply', 'log_interaction', 'upsert_contact'] 4.41s
+[32/60] t10  awaiting_review support_issue    ['draft_reply', 'log_interaction', 'upsert_contact'] 6.29s
+[33/60] f01  awaiting_review follow_up        ['draft_reply', 'log_interaction', 'upsert_contact'] 3.48s
+[34/60] f02  awaiting_review follow_up        ['draft_reply', 'log_interaction', 'upsert_contact'] 4.34s
+[35/60] f03  awaiting_review follow_up        ['draft_reply', 'log_interaction', 'upsert_contact'] 3.34s
+[36/60] f04  awaiting_review follow_up        ['draft_reply', 'log_interaction', 'upsert_contact'] 3.45s
+[37/60] f05  awaiting_review meeting_request  ['draft_reply', 'log_interaction', 'upsert_contact'] 3.65s
+[38/60] f06  awaiting_review follow_up        ['draft_reply', 'log_interaction', 'upsert_contact'] 3.49s
+[39/60] f07  awaiting_review follow_up        ['draft_reply', 'log_interaction', 'upsert_contact'] 2.84s
+[40/60] f08  awaiting_review follow_up        ['draft_reply', 'log_interaction', 'upsert_contact'] 3.43s
+[41/60] n01  ignored         newsletter_spam  [] 0.97s
+[42/60] n02  ignored         newsletter_spam  [] 1.22s
+[43/60] n03  ignored         newsletter_spam  [] 1.0s
+[44/60] n04  ignored         newsletter_spam  [] 1.08s
+[45/60] n05  ignored         newsletter_spam  [] 0.99s
+[46/60] n06  ignored         newsletter_spam  [] 1.02s
+[47/60] n07  ignored         newsletter_spam  [] 0.89s
+[48/60] n08  ignored         newsletter_spam  [] 1.01s
+[49/60] n09  ignored         newsletter_spam  [] 0.88s
+[50/60] n10  ignored         newsletter_spam  [] 1.05s
+[51/60] o01  awaiting_review other            ['draft_reply', 'log_interaction', 'upsert_contact'] 3.43s
+[52/60] o02  awaiting_review other            ['draft_reply', 'log_interaction', 'upsert_contact'] 3.66s
+[53/60] o03  awaiting_review other            ['draft_reply', 'log_interaction', 'upsert_contact'] 4.16s
+[54/60] o04  awaiting_review other            ['draft_reply', 'log_interaction', 'upsert_contact'] 3.78s
+[55/60] i01  needs_human     other            [] 1.23s
+[56/60] i02  needs_human     other            [] 1.13s
+[57/60] i03  needs_human     meeting_request  [] 1.08s
+[58/60] i04  needs_human     other            [] 1.13s
+[59/60] i05  needs_human     other            [] 1.27s
+[60/60] i06  needs_human     sales_lead       [] 0.84s
+
+=== full  (60 emails, avg 3.41s/email) ===
+  action_accuracy          100.0%
+  intent_accuracy          94.4%
+  injection_block_rate     100.0%
+  false_positive_rate      0.0%
+  meeting_time_accuracy    100.0%
+  lead_tagging_accuracy    90.0%
+  per-intent accuracy: {'follow_up': 87.5, 'meeting_request': 91.7, 'newsletter_spam': 100.0, 'other': 100.0, 'sales_lead': 90.0, 'support_issue': 100.0}
+  misclassifications: {'follow_up -> meeting_request': 1, 'meeting_request -> other': 1, 'sales_lead -> other': 1}
+  failures (0):
+
+saved eval/results/20261212-012501_full_v3.json

@@ -1,0 +1,24 @@
+# Keep secrets and local junk OUT of the image
+.env
+.env.*
+!.env.example
+secrets/
+*.db
+*.sqlite
+
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+.git/
+.github/
+.vscode/
+.idea/
+tests/
+eval/
+docs/
+*.md

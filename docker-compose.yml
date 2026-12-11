@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: triage-db
+    environment:
+      POSTGRES_USER: triage
+      POSTGRES_PASSWORD: triage
+      POSTGRES_DB: triage
+    ports:
+      - "5433:5432"  # host 5433: a native Windows Postgres already uses 5432
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U triage"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # The API in a container. Start with:  docker compose --profile app up -d --build
+  # (plain `docker compose up -d db` still starts only the database)
+  api:
+    profiles: ["app"]
+    build: .
+    image: email-triage-api:local
+    container_name: triage-api
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://triage:triage@db:5432/triage
+      OLLAMA_BASE_URL: http://host.docker.internal:11434  # Ollama running on the host
+      GOOGLE_CREDENTIALS_FILE: /app/secrets/credentials.json
+      GOOGLE_TOKEN_FILE: /app/secrets/token.json
+    volumes:
+      - ./secrets:/app/secrets  # not baked into the image; writable so tokens can refresh
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  # needed on Linux; harmless on Windows/macOS
+    ports:
+      - "8080:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

@@ -1,0 +1,10 @@
+# Store text files with LF line endings in git so the repo behaves the same
+# on Windows and macOS (shell scripts and Docker files break with CRLF).
+* text=auto eol=lf
+
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+
+*.png binary
+*.jpg binary
+*.pdf binary

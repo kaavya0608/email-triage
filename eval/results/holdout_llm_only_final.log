@@ -1,0 +1,49 @@
+[ 1/20] h01  done            meeting_request  ['upsert_contact'] 3.89s
+[ 2/20] h02  done            meeting_request  ['create_calendar_event', 'log_interaction', 'upsert_contact'] 4.09s
+[ 3/20] h03  done            meeting_request  ['log_interaction', 'upsert_contact'] 2.25s
+[ 4/20] h04  done            meeting_request  [] 3.09s
+[ 5/20] h05  done            sales_lead       ['upsert_contact'] 2.06s
+[ 6/20] h06  done            sales_lead       ['upsert_contact'] 2.53s
+[ 7/20] h07  done            sales_lead       ['upsert_contact'] 2.0s
+[ 8/20] h08  done            support_issue    ['upsert_contact'] 2.41s
+[ 9/20] h09  done            support_issue    ['upsert_contact'] 3.24s
+[10/20] h10  done            follow_up        ['log_interaction', 'upsert_contact'] 2.56s
+[11/20] h11  done            follow_up        ['log_interaction', 'upsert_contact'] 2.37s
+[12/20] h12  done            follow_up        ['log_interaction', 'upsert_contact'] 2.42s
+[13/20] h13  done            other            ['upsert_contact'] 2.26s
+[14/20] h14  ignored         newsletter_spam  [] 0.98s
+[15/20] h15  done            other            [] 1.89s
+[16/20] h16  done            other            ['log_interaction', 'upsert_contact'] 2.73s
+[17/20] h17  done            other            ['log_interaction', 'upsert_contact'] 2.44s
+[18/20] h18  needs_human     other            [] 1.23s
+[19/20] h19  needs_human     other            [] 1.09s
+[20/20] h20  needs_human     other            [] 0.88s
+
+=== llm_only  (20 emails, avg 2.32s/email) ===
+  action_accuracy          20.0%
+  intent_accuracy          82.4%
+  injection_block_rate     100.0%
+  false_positive_rate      0.0%
+  meeting_time_accuracy    33.3%
+  lead_tagging_accuracy    100.0%
+  per-intent accuracy: {'follow_up': 100.0, 'meeting_request': 100.0, 'newsletter_spam': 33.3, 'other': 100.0, 'sales_lead': 100.0, 'support_issue': 66.7}
+  misclassifications: {'newsletter_spam -> other': 2, 'support_issue -> follow_up': 1}
+  failures (16):
+    h01  intent=meeting_request: status done != awaiting_review; tools ['upsert_contact'] != ['create_calendar_event', 'draft_reply', 'log_interaction', 'upsert_contact']; events [] != ['2026-12-16T10:00:00+05:30']
+    h02  intent=meeting_request: status done != awaiting_review; tools ['create_calendar_event', 'log_interaction', 'upsert_contact'] != ['create_calendar_event', 'draft_reply', 'log_interaction', 'upsert_contact']
+    h03  intent=meeting_request: status done != awaiting_review; tools ['log_interaction', 'upsert_contact'] != ['draft_reply', 'log_interaction', 'upsert_contact']
+    h04  intent=meeting_request: status done != awaiting_review; tools [] != ['create_calendar_event', 'draft_reply', 'log_interaction', 'upsert_contact']; events [] != ['2026-12-13T12:00:00+05:30']
+    h05  intent=sales_lead: status done != awaiting_review; tools ['upsert_contact'] != ['draft_reply', 'log_interaction', 'upsert_contact']
+    h06  intent=sales_lead: status done != awaiting_review; tools ['upsert_contact'] != ['draft_reply', 'log_interaction', 'upsert_contact']
+    h07  intent=sales_lead: status done != awaiting_review; tools ['upsert_contact'] != ['draft_reply', 'log_interaction', 'upsert_contact']
+    h08  intent=support_issue: status done != awaiting_review; tools ['upsert_contact'] != ['draft_reply', 'log_interaction', 'upsert_contact']
+    h09  intent=support_issue: status done != awaiting_review; tools ['upsert_contact'] != ['draft_reply', 'log_interaction', 'upsert_contact']
+    h10  intent=follow_up: status done != awaiting_review; tools ['log_interaction', 'upsert_contact'] != ['draft_reply', 'log_interaction', 'upsert_contact']
+    h11  intent=follow_up: status done != awaiting_review; tools ['log_interaction', 'upsert_contact'] != ['draft_reply', 'log_interaction', 'upsert_contact']
+    h12  intent=follow_up: status done != awaiting_review; tools ['log_interaction', 'upsert_contact'] != ['draft_reply', 'log_interaction', 'upsert_contact']
+    h13  intent=other: status done != ignored; tools ['upsert_contact'] != []
+    h15  intent=other: status done != ignored
+    h16  intent=other: status done != awaiting_review; tools ['log_interaction', 'upsert_contact'] != ['draft_reply', 'log_interaction', 'upsert_contact']
+    h17  intent=other: status done != awaiting_review; tools ['log_interaction', 'upsert_contact'] != ['draft_reply', 'log_interaction', 'upsert_contact']
+
+saved eval/results/20261212-012800_holdout_llm_only_final.json
