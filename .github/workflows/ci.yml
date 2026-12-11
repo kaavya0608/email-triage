@@ -86,3 +86,23 @@ jobs:
           docker run -d --name api -p 8000:8000 -e RUN_MIGRATIONS=0 email-triage-api:ci
           for i in $(seq 1 30); do curl -fs localhost:8000/health && exit 0; sleep 1; done
           docker logs api; exit 1
+
+  # On main only: publish the tested image to GitHub's free container registry (ghcr.io).
+  # Azure Container Apps pulls it from there.
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: docker
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Log in to ghcr.io
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Build and push
+        run: |
+          IMAGE=ghcr.io/$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          docker build -t "$IMAGE:${{ github.sha }}" -t "$IMAGE:latest" .
+          docker push "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:latest"

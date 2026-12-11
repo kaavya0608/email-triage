@@ -63,8 +63,13 @@ def load_credentials(interactive: bool = False) -> Credentials:
             "No valid Google token. Run: uv run python -m app.integrations.google_auth"
         )
 
-    token_path.parent.mkdir(parents=True, exist_ok=True)
-    token_path.write_text(creds.to_json(), encoding="utf-8")
+    try:
+        token_path.parent.mkdir(parents=True, exist_ok=True)
+        token_path.write_text(creds.to_json(), encoding="utf-8")
+    except OSError:
+        # In the cloud the token is mounted read-only from a secret. The refreshed
+        # access token still works in memory; it just isn't saved back to disk.
+        pass
     return creds
 
 

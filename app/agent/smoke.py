@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.agent.graph import AgentDeps
-from app.agent.llm import OllamaLLM
+from app.agent.llm import make_llm
 from app.agent.runner import process_email
 from app.core.config import get_settings
 from app.db import models  # noqa: F401
@@ -44,7 +44,7 @@ async def main() -> None:
         await conn.run_sync(Base.metadata.create_all)
     maker = async_sessionmaker(engine, expire_on_commit=False)
 
-    llm = OllamaLLM()
+    llm = make_llm()
     calendar = FakeCalendarProvider()
     async with maker() as session:
         deps = AgentDeps(llm=llm, session=session, calendar=calendar,

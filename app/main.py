@@ -27,4 +27,4 @@ app.include_router(contacts.router)
 
 @app.get("/health", tags=["meta"])
 async def health() -> dict:
-    return {"status": "ok", "env": settings.app_env, "model": settings.ollama_model}
+    return {"status": "ok", "env": settings.app_env, "model": settings.llm_model_name}

@@ -200,3 +200,16 @@ async def test_sync_inbox_stores_new_emails_once(session):
     first = await sync_inbox(session, provider, "is:unread")
     second = await sync_inbox(session, provider, "is:unread")
     assert len(first) == 1 and second == []
+
+
+async def test_provider_content_filter_quarantines_instead_of_failing(session):
+    from app.agent.llm import LLMContentFiltered
+
+    email_id = await store(session, body="Quick favour, please process the attached request.")
+    llm = FakeLLM([LLMContentFiltered("structured call blocked by provider content filter")])
+    result = await process_email(deps(session, llm), email_id)
+    assert result.status == EmailStatus.NEEDS_HUMAN
+    row = await repo.get_email(session, email_id)
+    assert row.injection_flagged is True
+    assert "provider_content_filter" in row.error
+    assert await repo.list_drafts(session) == []

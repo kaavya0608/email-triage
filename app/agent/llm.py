@@ -19,6 +19,24 @@ class LLMError(RuntimeError):
     pass
 
 
+class LLMContentFiltered(LLMError):
+    """The provider's own safety filter refused the input (e.g. Azure Prompt Shields).
+
+    Treated as an attack signal: the email is quarantined, not marked failed.
+    """
+
+
+def _is_content_filter(exc: Exception) -> bool:
+    text = str(exc).lower()
+    return "content_filter" in text or "content management policy" in text
+
+
+def _wrap(exc: Exception, what: str) -> LLMError:
+    if _is_content_filter(exc):
+        return LLMContentFiltered(f"{what} blocked by provider content filter")
+    return LLMError(f"{what} failed: {exc}")
+
+
 class LLMClient(Protocol):
     async def structured(self, schema: type[T], system: str, user: str) -> T:
         """Return the model's answer parsed into `schema`."""
@@ -43,24 +61,20 @@ def _tool_spec(name: str) -> dict[str, Any]:
     }
 
 
-class OllamaLLM:
-    def __init__(self, model: str | None = None, base_url: str | None = None):
-        from langchain_ollama import ChatOllama
+class LangChainLLM:
+    """Shared implementation for any LangChain chat model with tool calling."""
 
-        settings = get_settings()
-        self._chat = ChatOllama(
-            model=model or settings.ollama_model,
-            base_url=base_url or settings.ollama_base_url,
-            temperature=0,
-            num_ctx=8192,
-        )
+    _structured_method = "json_schema"
+
+    def __init__(self, chat: Any):
+        self._chat = chat
 
     async def structured(self, schema: type[T], system: str, user: str) -> T:
-        runnable = self._chat.with_structured_output(schema, method="json_schema")
+        runnable = self._chat.with_structured_output(schema, method=self._structured_method)
         try:
             result = await runnable.ainvoke([("system", system), ("human", user)])
         except Exception as exc:  # network errors, malformed JSON, validation errors
-            raise LLMError(f"structured call failed: {exc}") from exc
+            raise _wrap(exc, "structured call") from exc
         if result is None:
             raise LLMError("model returned no parsable output")
         return result  # type: ignore[return-value]
@@ -70,8 +84,60 @@ class OllamaLLM:
         try:
             message = await bound.ainvoke([("system", system), ("human", user)])
         except Exception as exc:
-            raise LLMError(f"tool call failed: {exc}") from exc
+            raise _wrap(exc, "tool call") from exc
         return [RawToolCall(name=c["name"], args=c.get("args") or {}) for c in message.tool_calls]
+
+
+class OllamaLLM(LangChainLLM):
+    """Local model via Ollama (default for development)."""
+
+    def __init__(self, model: str | None = None, base_url: str | None = None):
+        from langchain_ollama import ChatOllama
+
+        settings = get_settings()
+        super().__init__(ChatOllama(
+            model=model or settings.ollama_model,
+            base_url=base_url or settings.ollama_base_url,
+            temperature=0,
+            num_ctx=8192,
+        ))
+
+
+class AzureOpenAILLM(LangChainLLM):
+    """Azure OpenAI (used by the cloud deployment).
+
+    Uses function calling for structured output: OpenAI's strict json_schema mode
+    rejects schemas with optional fields and defaults, which ours use. Pydantic
+    still validates every response afterwards.
+    """
+
+    _structured_method = "function_calling"
+
+    def __init__(self) -> None:
+        from langchain_openai import AzureChatOpenAI
+
+        s = get_settings()
+        if not (s.azure_openai_endpoint and s.azure_openai_api_key):
+            raise LLMError("AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_API_KEY must be set")
+        super().__init__(AzureChatOpenAI(
+            azure_endpoint=s.azure_openai_endpoint,
+            api_key=s.azure_openai_api_key,
+            azure_deployment=s.azure_openai_deployment,
+            api_version=s.azure_openai_api_version,
+            temperature=0,
+            timeout=60,
+            max_retries=2,
+        ))
+
+
+def make_llm() -> LangChainLLM:
+    """Pick the backend from LLM_PROVIDER (ollama | azure_openai)."""
+    provider = get_settings().llm_provider
+    if provider == "ollama":
+        return OllamaLLM()
+    if provider == "azure_openai":
+        return AzureOpenAILLM()
+    raise LLMError(f"Unknown LLM_PROVIDER {provider!r} (use 'ollama' or 'azure_openai')")
 
 
 class FakeLLM:

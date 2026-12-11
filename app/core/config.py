@@ -16,8 +16,20 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 60
 
+    # Which LLM backend to use: "ollama" (local, default) or "azure_openai" (cloud)
+    llm_provider: str = "ollama"
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "qwen2.5:7b"
+    azure_openai_endpoint: str = ""
+    azure_openai_api_key: str = ""
+    azure_openai_deployment: str = "gpt-4.1-mini"
+    azure_openai_api_version: str = "2024-10-21"
+
+    @property
+    def llm_model_name(self) -> str:
+        if self.llm_provider == "azure_openai":
+            return f"azure_openai:{self.azure_openai_deployment}"
+        return f"ollama:{self.ollama_model}"
 
     google_credentials_file: str = "secrets/credentials.json"
     google_token_file: str = "secrets/token.json"

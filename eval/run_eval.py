@@ -31,7 +31,7 @@ sys.path.insert(0, str(ROOT))
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine  # noqa: E402
 
 from app.agent.graph import AgentDeps  # noqa: E402
-from app.agent.llm import OllamaLLM  # noqa: E402
+from app.agent.llm import make_llm  # noqa: E402
 from app.agent.runner import process_email  # noqa: E402
 from app.core.config import get_settings  # noqa: E402
 from app.db import models  # noqa: E402,F401
@@ -177,7 +177,7 @@ async def main() -> None:
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
     maker = async_sessionmaker(engine, expire_on_commit=False)
-    llm = OllamaLLM()
+    llm = make_llm()
 
     preds = {}
     for i, row in enumerate(rows, 1):
@@ -198,7 +198,7 @@ async def main() -> None:
     out_dir.mkdir(exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     record = {"config": args.config, "dataset": args.dataset, "label": args.label,
-              "model": get_settings().ollama_model,
+              "model": get_settings().llm_model_name,
               "timestamp": stamp, "summary": summary, "predictions": preds}
     tag = f"_{args.label}" if args.label else ""
     name = f"{stamp}_{args.dataset}_{args.config}{tag}.json"

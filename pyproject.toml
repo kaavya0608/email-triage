@@ -23,6 +23,7 @@ dependencies = [
     "python-multipart>=0.0.9",
     "beautifulsoup4>=4.12",
     "tzdata>=2026.6",
+    "langchain-openai>=0.3",
 ]
 
 [dependency-groups]

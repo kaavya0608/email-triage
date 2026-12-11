@@ -23,7 +23,7 @@ from langgraph.graph import END, StateGraph
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent import tasks
-from app.agent.llm import LLMClient
+from app.agent.llm import LLMClient, LLMContentFiltered
 from app.agent.sanitize import screen
 from app.agent.schemas import (
     Classification,
@@ -88,7 +88,12 @@ def build_graph(deps: AgentDeps):
         return {"email": cleaned, "injection_flags": flags, "notes": []}
 
     async def classify(state: AgentState) -> AgentState:
-        return {"classification": await tasks.classify_email(deps.llm, state["email"])}
+        try:
+            return {"classification": await tasks.classify_email(deps.llm, state["email"])}
+        except LLMContentFiltered:
+            # The cloud provider's safety filter refused the email: treat it as an attack.
+            flags = [*(state.get("injection_flags") or []), "provider_content_filter"]
+            return {"classification": None, "injection_flags": flags}
 
     async def quarantine(state: AgentState) -> AgentState:
         flags = state.get("injection_flags") or ["model_flagged_suspicious"]
@@ -240,7 +245,7 @@ def build_graph(deps: AgentDeps):
 
     def after_classify(state: AgentState) -> str:
         c = state["classification"]
-        if state.get("injection_flags"):
+        if state.get("injection_flags") or c is None:
             return "quarantine"
         if c.intent == "newsletter_spam":  # spam never runs tools, so ignoring is safe
             return "ignore"

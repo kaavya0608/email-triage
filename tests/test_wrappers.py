@@ -163,3 +163,67 @@ def test_google_providers_build_real_clients(monkeypatch):
                         classmethod(lambda cls, c, cal, tz: cls(c, cal, tz)))
     assert isinstance(deps.get_email_provider(), GmailClient)
     assert isinstance(deps.get_calendar_provider(), GoogleCalendarClient)
+
+
+# ---------- LLM provider switch ----------
+
+
+def test_make_llm_picks_backend(monkeypatch):
+    from app.agent.llm import AzureOpenAILLM, OllamaLLM, make_llm
+
+    settings = llm_module.get_settings()
+    monkeypatch.setattr(settings, "llm_provider", "ollama")
+    assert isinstance(make_llm(), OllamaLLM)
+
+    monkeypatch.setattr(settings, "llm_provider", "azure_openai")
+    monkeypatch.setattr(settings, "azure_openai_endpoint", "https://x.openai.azure.com/")
+    monkeypatch.setattr(settings, "azure_openai_api_key", "test-key")
+    llm = make_llm()
+    assert isinstance(llm, AzureOpenAILLM)
+    assert llm._structured_method == "function_calling"
+    assert settings.llm_model_name == "azure_openai:gpt-4.1-mini"
+
+    monkeypatch.setattr(settings, "llm_provider", "gpt-from-the-moon")
+    with pytest.raises(LLMError, match="Unknown LLM_PROVIDER"):
+        make_llm()
+
+
+def test_azure_llm_requires_endpoint_and_key(monkeypatch):
+    from app.agent.llm import AzureOpenAILLM
+
+    settings = llm_module.get_settings()
+    monkeypatch.setattr(settings, "azure_openai_endpoint", "")
+    with pytest.raises(LLMError, match="AZURE_OPENAI_ENDPOINT"):
+        AzureOpenAILLM()
+
+
+def test_token_refresh_works_with_read_only_token_file(google_paths, monkeypatch):
+    (google_paths / "token.json").write_text("{}")
+
+    class Expired:
+        valid, expired, refresh_token = False, True, "r"
+
+        def refresh(self, request):
+            pass
+
+        def to_json(self):
+            return "{}"
+
+    creds = Expired()
+    monkeypatch.setattr(google_auth.Credentials, "from_authorized_user_file",
+                        lambda path, scopes: creds)
+
+    def read_only(*args, **kwargs):
+        raise PermissionError("read-only file system")
+
+    monkeypatch.setattr(google_auth.Path, "write_text", read_only)
+    assert google_auth.load_credentials() is creds
+
+
+def test_content_filter_errors_are_recognised():
+    from app.agent.llm import LLMContentFiltered, _wrap
+
+    blocked = _wrap(Exception("Error code: 400 - {'code': 'content_filter'}"), "structured call")
+    assert isinstance(blocked, LLMContentFiltered)
+    other = _wrap(Exception("connection refused"), "structured call")
+    assert type(other) is LLMError

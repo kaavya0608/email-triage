@@ -8,7 +8,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.agent.llm import LLMClient, OllamaLLM
+from app.agent.llm import LLMClient, make_llm
 from app.core.config import get_settings
 from app.core.security import decode_access_token
 from app.db import repository as repo
@@ -91,4 +91,4 @@ def get_calendar_provider() -> CalendarProvider:
 
 @lru_cache
 def get_llm() -> LLMClient:
-    return OllamaLLM()
+    return make_llm()
