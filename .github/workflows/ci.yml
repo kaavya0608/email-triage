@@ -22,7 +22,7 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --frozen
-      - run: uv run ruff check app tests eval
+      - run: uv run ruff check app tests eval deploy docs
 
   # Full suite on Linux, including the real-PostgreSQL integration tests.
   test-linux:
